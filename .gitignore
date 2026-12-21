@@ -1,0 +1,11 @@
+/src-tauri/target/
+/src-tauri/gen/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+/dist/
+*.jks
+*.keystore
+node_modules/

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KONRaiPlay</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">KON<b>RaiPlay</b></div>
+    <nav>
+      <button data-view="live" class="on"><span data-i18n="nav.live">Dirette</span></button>
+      <button data-view="search"><span data-i18n="nav.search">Cerca</span></button>
+      <button data-view="downloads"><span data-i18n="nav.downloads">Download</span> <span id="dl-count"></span></button>
+      <button data-view="settings"><span data-i18n="nav.settings">Impostazioni</span></button>
+    </nav>
+    <p class="foot">No tracker, no cookies.</p>
+  </aside>
+
+  <main>
+    <div id="setup" hidden></div>
+
+    <section id="view-live" class="view on">
+      <header class="bar"><h1 data-i18n="nav.live">Dirette</h1><button id="live-reload" class="ghost" data-i18n="live.reload">Aggiorna</button></header>
+      <div id="live-grid" class="grid"></div>
+    </section>
+
+    <section id="view-search" class="view">
+      <header class="bar">
+        <input id="q" type="search" data-i18n-ph="search.ph" autocomplete="off" spellcheck="false">
+      </header>
+      <p class="hint" data-i18n="search.hint"></p>
+      <h2 class="sec" id="tv-head" data-i18n="search.tv" hidden></h2>
+      <div id="results" class="grid"></div>
+      <h2 class="sec" id="pod-head" data-i18n="search.pod" hidden></h2>
+      <div id="pod-results" class="grid pods"></div>
+    </section>
+
+    <section id="view-program" class="view">
+      <header class="bar"><button id="back" class="ghost" data-i18n="prog.back">← Indietro</button></header>
+      <div id="program"></div>
+    </section>
+
+    <section id="view-downloads" class="view">
+      <header class="bar"><h1 data-i18n="nav.downloads">Download</h1></header>
+      <div id="jobs"><p class="empty" data-i18n="jobs.none">Nessun download.</p></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <header class="bar"><h1 data-i18n="nav.settings">Impostazioni</h1></header>
+      <form id="settings" class="form">
+        <div class="row">
+          <label><span data-i18n="set.lang">Lingua</span>
+            <select name="language">
+              <option value="it">Italiano</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label><span data-i18n="set.theme">Tema</span>
+            <select name="theme">
+              <option value="dark" data-i18n="set.dark">Scuro</option>
+              <option value="light" data-i18n="set.light">Chiaro</option>
+            </select>
+          </label>
+        </div>
+        <label><span data-i18n="set.dir">Cartella download</span>
+          <span class="row"><input name="download_dir"><button type="button" id="pick-dir" class="ghost" data-i18n="set.pick">Scegli</button></span>
+        </label>
+        <label class="desktop-only">yt-dlp <input name="ytdlp_path" data-i18n-ph="set.auto"></label>
+        <label class="desktop-only">ffmpeg <input name="ffmpeg_path" data-i18n-ph="set.auto"></label>
+        <label class="desktop-only">mpv <input name="mpv_path" data-i18n-ph="set.auto"></label>
+        <label><span data-i18n="set.proxy">Proxy</span> <input name="proxy" data-i18n-ph="set.proxyPh"></label>
+        <label>User-Agent <input name="user_agent"></label>
+        <label><span data-i18n="set.parallel">Download in parallelo</span> <input name="max_parallel" type="number" min="1" max="6"></label>
+        <label class="check desktop-only"><input name="subtitles" type="checkbox"> <span data-i18n="set.subs">Scarica i sottotitoli quando ci sono</span></label>
+        <div class="row">
+          <button type="submit" data-i18n="set.save">Salva</button>
+          <button type="button" id="check-tools" class="ghost desktop-only" data-i18n="set.check">Verifica componenti</button>
+          <button type="button" id="reinstall-tools" class="ghost desktop-only" data-i18n="set.reinstall">Riscarica / aggiorna</button>
+        </div>
+        <pre id="tools" class="desktop-only"></pre>
+        <p class="hint desktop-only" data-i18n="set.hint1"></p>
+        <p class="hint desktop-only" data-i18n="set.hint2"></p>
+        <p class="hint mobile-only" data-i18n="set.hintMobile"></p>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="dl-dialog">
+    <form method="dialog" id="dl-form">
+      <h2 id="dl-title"></h2>
+      <p id="dl-meta" class="hint"></p>
+      <div id="dl-body">
+        <p id="dl-audio" class="hint" data-i18n="dl.audioOnly" hidden></p>
+        <label id="dl-quality"><span data-i18n="dl.quality">Qualità</span>
+          <select name="quality">
+            <option value="best" data-i18n="dl.best">Migliore disponibile</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="540">540p</option>
+            <option value="360">360p</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend data-i18n="dl.what">Cosa scaricare</legend>
+          <label class="check"><input type="radio" name="mode" value="all" checked> <span data-i18n="dl.all">Tutto</span></label>
+          <label class="check"><input type="radio" name="mode" value="range"> <span data-i18n="dl.part">Solo un pezzo</span></label>
+          <div id="range" class="range off">
+            <div class="row">
+              <label><span data-i18n="dl.from">Da</span> <input name="start" placeholder="00:00:00"></label>
+              <label><span data-i18n="dl.to">A</span> <input name="end" data-i18n-ph="dl.endPh"></label>
+            </div>
+            <input type="range" id="r-start" min="0" value="0">
+            <input type="range" id="r-end" min="0" value="0">
+            <p class="hint desktop-only" data-i18n="dl.cutHint"></p>
+            <p class="hint mobile-only" data-i18n="dl.cutHintMobile"></p>
+          </div>
+        </fieldset>
+        <label class="check" id="dl-subs"><input type="checkbox" name="subtitles"> <span data-i18n="dl.subs">Sottotitoli</span></label>
+      </div>
+      <p id="dl-error" class="error"></p>
+      <div class="row end">
+        <button type="button" id="dl-close" class="ghost" data-i18n="dl.close">Chiudi</button>
+        <button id="dl-go" value="ok" data-i18n="dl.go">Scarica</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <div id="player" hidden>
+    <div class="player-bar"><span id="player-title"></span><button id="player-close" class="ghost" data-i18n="player.close">Chiudi</button></div>
+    <p id="player-status" hidden></p>
+    <video id="video" controls playsinline autoplay></video>
+  </div>
+
+  <div id="toast"></div>
+  <script src="main.js"></script>
+</body>
+</html>
