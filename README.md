@@ -18,6 +18,14 @@ Niente account, niente pubblicità, niente roba che gira in background.
 
 Scritto in Rust con Tauri, quindi è leggero: niente Electron, niente Chromium impacchettato dentro.
 
+## Fuori dall'Italia
+
+Purtroppo molti canali e contenuti di RaiPlay sono disponibili solo in Italia, per via dei diritti di trasmissione. Dall'estero quasi tutte le dirette e buona parte del catalogo risultano bloccate: non è un errore dell'app.
+
+Se non ti trovi in Italia puoi usare una VPN con un server italiano. Per rapporto qualità/prezzo ti consiglio [Proton VPN](https://protonvpn.com/): serve il piano a pagamento, perché quello gratuito non include l'Italia. Tieni presente che Rai a volte blocca anche le VPN.
+
+
+
 ## Cosa fa
 
 - Dirette di tutti i canali Rai, con cosa va in onda in quel momento
