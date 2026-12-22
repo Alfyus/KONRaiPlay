@@ -22,7 +22,7 @@ Written in Rust with Tauri, so it's light: no Electron, no bundled Chromium.
 
 Unfortunately, many RaiPlay channels and shows are only available in Italy because of broadcasting rights. From abroad, most live channels and a good part of the catalog are blocked: it's not a bug in the app.
 
-If you're not in Italy, you can use a VPN with an Italian server. For value for money I recommend [Proton VPN](https://protonvpn.com/): you need the paid plan, since the free one doesn't include Italy. Keep in mind that Rai sometimes blocks VPNs too.
+If you're not in Italy, you can use a VPN with an Italian server. For value for money I recommend [Mullvad VPN](https://mullvad.net/en) or [Proton VPN](https://protonvpn.com/): you need the paid plan, since the free one doesn't include Italy. Keep in mind that Rai sometimes blocks VPNs too.
 
 ## What it does
 
