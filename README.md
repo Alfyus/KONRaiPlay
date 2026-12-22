@@ -1,4 +1,8 @@
-# KONRaiPlay
+<p align="center">
+  <img src="src-tauri/icons/128x128.png" width="96" alt="">
+</p>
+
+<h1 align="center">KONRaiPlay</h1>
 
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Alfyus/KONRaiPlay?style=flat-square&color=ffe45c&labelColor=1f242b" alt="Latest release"></a>
@@ -9,6 +13,10 @@
 
 <p align="center">
   🇮🇹 Italiano · <a href="README.en.md">🇬🇧 Read in English</a> · <a href="README.ar.md">العربية</a>
+</p>
+
+<p align="center">
+  <img src="docs/Screenshot.png" width="780" alt="KONdata cleaner showing the GPS position, phone model and author name found inside a photo">
 </p>
 
 Un client per RaiPlay e RaiPlay Sound (Windows, macOS, Linux e Android): guardi le dirette, cerchi programmi e podcast, scarichi gli episodi (anche solo un pezzo, tagliato al secondo).
