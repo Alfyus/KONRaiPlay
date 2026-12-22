@@ -22,7 +22,7 @@ Scritto in Rust con Tauri, quindi è leggero: niente Electron, niente Chromium i
 
 Purtroppo molti canali e contenuti di RaiPlay sono disponibili solo in Italia, per via dei diritti di trasmissione. Dall'estero quasi tutte le dirette e buona parte del catalogo risultano bloccate: non è un errore dell'app.
 
-Se non ti trovi in Italia puoi usare una VPN con un server italiano. Per rapporto qualità/prezzo ti consiglio [Proton VPN](https://protonvpn.com/): serve il piano a pagamento, perché quello gratuito non include l'Italia. Tieni presente che Rai a volte blocca anche le VPN.
+Se non ti trovi in Italia puoi usare una VPN con un server italiano. Per rapporto qualità/prezzo ti consiglio [Mullvad VPN](https://mullvad.net/en) o [Proton VPN](https://protonvpn.com/): serve il piano a pagamento, perché quello gratuito non include l'Italia. Tieni presente che Rai a volte blocca anche le VPN.
 
 
 
