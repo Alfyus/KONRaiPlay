@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
- 🇬🇧 English · <a href="README.md">🇮🇹 Leggi in Italiano</a>
+ 🇬🇧 English · <a href="README.md">🇮🇹 Leggi in Italiano</a> · <a href="README.ar.md">العربية</a>
 </p>
 
 A client for RaiPlay and RaiPlay Sound (Windows, macOS, Linux and Android): watch live TV, search shows and podcasts, download episodes (even just a part, cut to the second).
