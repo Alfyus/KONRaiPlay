@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Alfyus/KONRaiPlay?style=flat-square&color=ffe45c&labelColor=1f242b" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-1f242b?style=flat-square" alt="Windows, macOS, Linux, Android">
+  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-1f242b?style=flat-square" alt="Windows, macOS, Linux, Android">
   <img src="https://img.shields.io/badge/size-~6%20MB-1f242b?style=flat-square" alt="About 6 MB">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1f242b?style=flat-square" alt="GPL-3.0"></a>
 </p>
