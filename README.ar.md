@@ -38,7 +38,7 @@
  
 - بث مباشر لجميع قنوات Rai، مع عرض ما يُبث الآن
 - البحث في المحتوى (برامج ومسلسلات وأفلام) مع المواسم والحلقات
-- بودكاست RaiPlay Sound ضمن البحث نفسه: شغّلها عبر mpv ونزّلها بصيغة MP3
+- بودكاست RaiPlay Sound ضمن البحث نفسه: شغّلها داخل التطبيق ونزّلها بصيغة MP3
 - التنزيل مع اختيار الجودة والترجمة النصية
 - تنزيل مقطع محدد بدقة (مثلًا من 12:30 إلى 25:00) بدلًا من الفيديو كاملًا
 - قائمة انتظار للتنزيلات تعرض التقدم والسرعة، مع زر للإلغاء
@@ -61,11 +61,11 @@
 - الصور المصغّرة تمر أيضًا عبر الواجهة الخلفية (backend)، لا عبر WebView
 - **البحث محلي**: ينزّل التطبيق قائمة البرامج (وقائمة البودكاست) مرة واحدة ويبحث فيها على جهازك، فلا تعرف Rai عمّ تبحث. أما البودكاست فقائمته تحتوي على المعرّفات فقط، لذلك يُطلب عنوان النتائج وغلافها من Rai بعد ذلك: ترى Rai أي بودكاست ظهر لك، لا ما كتبته
 - لا يجمع بيانات الاستخدام ولا يرسلها (telemetry)
-- الخوادم الوحيدة التي يتصل بها التطبيق غير خوادم Rai هي إصدارات GitHub، وفقط لتنزيل yt-dlp وffmpeg وmpv أو تحديثها (انظر أدناه)
+- الخوادم الوحيدة التي يتصل بها التطبيق غير خوادم Rai هي إصدارات GitHub، وفقط لتنزيل yt-dlp وffmpeg أو تحديثها (انظر أدناه)
  
 ما **لا يمكنك** تجنّبه: للحصول على الفيديو لا بد من الاتصال بخوادم Rai، ولذلك ترى Rai عنوان IP الخاص بك وما تشاهده. إذا كان ذلك يزعجك، يمكنك ضبط proxy أو VPN من الإعدادات (يجب أن يكون مخرجه في إيطاليا، وإلا حُجب كثير من المحتوى).
  
-ملاحظة: لا يدعم mpv خوادم SOCKS الوكيلة. إذا ضبطت واحدًا منها، تمر التنزيلات عبره لكن التشغيل يُمنع، بدلًا من أن يبدأ دون proxy من غير علمك.
+يتم التشغيل داخل التطبيق ويمر عبر الـ proxy، بما في ذلك SOCKS.
  
 ## التنزيل
  
@@ -94,7 +94,7 @@ xattr -cr /Applications/KONRaiPlay.app
  
 ## Android
  
-لا تتوفر yt-dlp وffmpeg وmpv على Android، لذلك يقوم التطبيق بالعمل بنفسه:
+لا تتوفر yt-dlp وffmpeg على Android، لذلك يقوم التطبيق بالعمل بنفسه:
  
 - تُشغَّل الفيديوهات والبث المباشر داخل التطبيق عبر [hls.js](https://github.com/video-dev/hls.js) (يمر البث عبر الواجهة الخلفية، أي بقيمة User-Agent نفسها وبالـ proxy نفسه)
 - يتولى التنزيل برنامج HLS مدمج (`hls.rs` و`native.rs`) يدعم تشفير AES-128 الذي تستخدمه Rai في جزء من المحتوى
@@ -104,7 +104,7 @@ xattr -cr /Applications/KONRaiPlay.app
  
 ## المتطلبات
  
-تقوم بالعمل الثقيل ثلاثة برامج خارجية: [yt-dlp](https://github.com/yt-dlp/yt-dlp) للتنزيل، و[ffmpeg](https://ffmpeg.org/) لدمج الصوت والصورة وللقص الدقيق، و[mpv](https://mpv.io/) للتشغيل.
+يتولى التنزيل برنامجان خارجيان: [yt-dlp](https://github.com/yt-dlp/yt-dlp) للتنزيل، و[ffmpeg](https://ffmpeg.org/) لدمج الصوت والصورة وللقص الدقيق. يُنزَّلان عند أول تشغيل ويبقيان محفوظين على الحاسوب. أما التشغيل فيتم بمشغل التطبيق ([hls.js](https://github.com/video-dev/hls.js)).
  
 **لا حاجة إلى تثبيتها بنفسك.** عند التشغيل الأول يتحقق التطبيق من وجودها وينزّل الناقص منها إلى مجلد بياناته، من الإصدارات الرسمية:
  
@@ -112,11 +112,10 @@ xattr -cr /Applications/KONRaiPlay.app
 |---|---|---|---|
 | yt-dlp | [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) | المصدر نفسه | المصدر نفسه |
 | ffmpeg | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) | [eugeneware/ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) | BtbN/FFmpeg-Builds |
-| mpv | [mpv-player/mpv](https://github.com/mpv-player/mpv/releases) | mpv-player/mpv | مدير الحزم |
  
-عندما ينشر المصدر قيم التحقق (yt-dlp، ونسخة ffmpeg من BtbN، وmpv) يُفحص الملف بخوارزمية SHA-256 قبل استخدامه، وإذا لم يتطابق يُحذف. يمر التنزيل عبر الـ proxy الخاص بك إن ضبطت واحدًا.
+عندما ينشر المصدر قيم التحقق (yt-dlp، ونسخة ffmpeg من BtbN) يُفحص الملف بخوارزمية SHA-256 قبل استخدامه، وإذا لم يتطابق يُحذف. يمر التنزيل عبر الـ proxy الخاص بك إن ضبطت واحدًا.
  
-على Linux لا توجد نسخة محمولة رسمية من mpv، لذلك يجب تثبيته من توزيعتك (`sudo apt install mpv` أو `sudo dnf install mpv` وما شابه). حزمتا <code dir="ltr">.deb</code> و<code dir="ltr">.rpm</code> تثبّتانه تلقائيًا كاعتمادية، أما AppImage فلا.
+على Linux يعتمد التشغيل على GStreamer: تطلب حزمتا <code dir="ltr">.deb</code> و<code dir="ltr">.rpm</code> الإضافات اللازمة كاعتماديات.
  
 إذا كنت تفضّل استخدام نسخك الخاصة (المثبّتة مثلًا عبر Scoop أو Homebrew)، فيكفي أن تكون في PATH، أو أن تحدد مسارها في الإعدادات: في هذه الحالة لا ينزّل التطبيق شيئًا.
  
@@ -158,12 +157,11 @@ cargo tauri build    # build the installer in src-tauri/target/release/bundle
 | <code dir="ltr">src-tauri/src/sound.rs</code> | بودكاست RaiPlay Sound |
 | <code dir="ltr">src-tauri/src/relinker.rs</code> | الحصول على رابط البث، واكتشاف DRM والحجب الجغرافي |
 | <code dir="ltr">src-tauri/src/download.rs</code> | قائمة انتظار التنزيلات وإدارة yt-dlp |
-| <code dir="ltr">src-tauri/src/tools.rs</code> | التثبيت التلقائي لـ yt-dlp وffmpeg وmpv |
+| <code dir="ltr">src-tauri/src/tools.rs</code> | التثبيت التلقائي لـ yt-dlp وffmpeg |
 | <code dir="ltr">src-tauri/src/hls.rs</code> | تحليل قوائم HLS وفك تشفيرها (Android) |
 | <code dir="ltr">src-tauri/src/native.rs</code> | التنزيل دون yt-dlp وffmpeg (Android) |
 | <code dir="ltr">src-tauri/src/proxy.rs</code> | وكيل HLS للمشغّل المدمج (Android) |
 | <code dir="ltr">src-tauri/src/android_fs.rs</code> | إذن الملفات واختيار المجلد (Android) |
-| <code dir="ltr">src-tauri/src/player.rs</code> | تشغيل mpv |
 | <code dir="ltr">src-tauri/src/net.rs</code> | عميل HTTP (بلا cookies، وقيمة User-Agent ثابتة، وproxy) |
 | <code dir="ltr">src-tauri/src/settings.rs</code> | الإعدادات المحفوظة محليًا |
 | <code dir="ltr">src-tauri/android/</code> | `MainActivity` (أشرطة النظام) و`KonFsPlugin` (مدير الملفات)، ينسخهما البناء إلى مشروع Android |
@@ -177,7 +175,6 @@ cargo tauri build    # build the installer in src-tauri/target/release/bundle
  
 ## خطط قادمة
  
-- تشغيل mpv داخل نافذة التطبيق بدلًا من نافذة منفصلة
 - الراديو المباشر (Radio 1 و2 و3...)
 - دليل برامج القنوات
  

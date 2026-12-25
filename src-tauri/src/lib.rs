@@ -3,7 +3,6 @@ mod download;
 mod hls;
 mod native;
 mod net;
-mod player;
 mod proxy;
 mod rai;
 mod relinker;
@@ -93,7 +92,7 @@ fn save_settings(st: State<'_, AppState>, new: Settings) -> R<()> {
 async fn check_tools(st: State<'_, AppState>) -> R<BTreeMap<String, String>> {
     let cfg = st.cfg();
     let mut out = BTreeMap::new();
-    for (tool, user) in [("yt-dlp", &cfg.ytdlp_path), ("ffmpeg", &cfg.ffmpeg_path), ("mpv", &cfg.mpv_path)] {
+    for (tool, user) in [("yt-dlp", &cfg.ytdlp_path), ("ffmpeg", &cfg.ffmpeg_path)] {
         let bin = tools::resolve(user, &st.tools_dir, tool);
         let v = tools::version(&bin, tool).await.unwrap_or_else(|| t("non trovato", "not found"));
         out.insert(tool.to_string(), format!("{v}  ({bin})"));
@@ -179,12 +178,6 @@ async fn checked_stream(st: &AppState, relinker: &str) -> R<relinker::Stream> {
         return Err(t("Rai blocca questo contenuto fuori dall'Italia.", "Rai blocks this content outside Italy."));
     }
     Ok(stream)
-}
-
-#[tauri::command]
-async fn play(st: State<'_, AppState>, relinker: String, title: String) -> R<()> {
-    let stream = checked_stream(&st, &relinker).await?;
-    player::spawn(&st.run_cfg(), &stream, &title)
 }
 
 #[tauri::command]
@@ -389,7 +382,6 @@ pub fn run() {
             get_podcast,
             get_podcast_episodes,
             get_audio,
-            play,
             stream_url,
             platform,
             android_storage,

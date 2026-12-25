@@ -71,8 +71,8 @@ const STRINGS = {
     'set.check': 'Verifica componenti',
     'set.checking': 'Controllo…',
     'set.reinstall': 'Riscarica / aggiorna',
-    'set.hint1': 'yt-dlp, ffmpeg e mpv vengono scaricati da soli al primo avvio dalle loro release ufficiali su GitHub. Se lasci i campi vuoti l\'app usa quelli. "Riscarica" serve soprattutto ad aggiornare yt-dlp quando Rai cambia qualcosa.',
-    'set.hint2': 'Il numero di download in parallelo si applica al prossimo avvio. Con un proxy SOCKS i download funzionano, la riproduzione no (mpv non lo supporta).',
+    'set.hint1': 'yt-dlp e ffmpeg vengono scaricati da soli al primo avvio dalle loro release ufficiali su GitHub. Se lasci i campi vuoti l\'app usa quelli. "Riscarica" serve soprattutto ad aggiornare yt-dlp quando Rai cambia qualcosa.',
+    'set.hint2': 'Il numero di download in parallelo si applica al prossimo avvio.',
 
     'setup.checking': 'controllo…',
     'setup.downloading': 'scarico',
@@ -162,8 +162,8 @@ const STRINGS = {
     'set.check': 'Check components',
     'set.checking': 'Checking…',
     'set.reinstall': 'Re-download / update',
-    'set.hint1': 'yt-dlp, ffmpeg and mpv are downloaded automatically on first launch from their official GitHub releases. If you leave the fields empty, the app uses those. "Re-download" is mostly for updating yt-dlp when Rai changes something.',
-    'set.hint2': 'The number of parallel downloads applies on next launch. With a SOCKS proxy downloads work, playback doesn\'t (mpv doesn\'t support it).',
+    'set.hint1': 'yt-dlp and ffmpeg are downloaded automatically on first launch from their official GitHub releases. If you leave the fields empty, the app uses those. "Re-download" is mostly for updating yt-dlp when Rai changes something.',
+    'set.hint2': 'The number of parallel downloads applies on next launch.',
 
     'setup.checking': 'checking…',
     'setup.downloading': 'downloading',

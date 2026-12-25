@@ -71,8 +71,7 @@ invoke('platform').then((p) => {
 async function play(relinker, title) {
   toast(t('live.opening', title));
   try {
-    if (MOBILE) openPlayer(await invoke('stream_url', { relinker }), title);
-    else await invoke('play', { relinker, title });
+    await openPlayer(await invoke('stream_url', { relinker }), title);
   } catch (e) {
     toast(String(e), true);
   }
@@ -81,6 +80,8 @@ async function play(relinker, title) {
 const video_el = $('#video');
 let hls = null;
 let hlsLoading = null;
+let playSeq = 0;
+let blobUrl = null;
 
 function loadHls() {
   if (window.Hls) return Promise.resolve();
@@ -113,6 +114,7 @@ async function openPlayer(url, title) {
   $('#player-title').textContent = title;
   $('#player').hidden = false;
   stopPlayback();
+  const seq = playSeq;
 
   playerStatus(t('prog.loading'));
   if (!isDirectFile(url)) {
@@ -120,6 +122,7 @@ async function openPlayer(url, title) {
     try {
       await loadHls();
     } catch {}
+    if (seq !== playSeq) return;
     if (window.Hls && Hls.isSupported()) {
       let netRetries = 0;
       let mediaRetries = 0;
@@ -163,12 +166,25 @@ async function openPlayer(url, title) {
       return;
     }
     url = proxied;
+  } else if (settings?.proxy) {
+    // i file diretti (podcast) con un proxy impostato passano tutti da Rust
+    try {
+      const res = await fetch(proxyUrl(url));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      if (seq !== playSeq) return;
+      url = blobUrl = URL.createObjectURL(blob);
+    } catch {
+      if (seq === playSeq) playerStatus(t('player.error'));
+      return;
+    }
   }
   video_el.src = url;
   video_el.play().catch(() => {});
 }
 
 function stopPlayback() {
+  playSeq++;
   if (hls) {
     hls.destroy();
     hls = null;
@@ -176,6 +192,10 @@ function stopPlayback() {
   video_el.pause();
   video_el.removeAttribute('src');
   video_el.load();
+  if (blobUrl) {
+    URL.revokeObjectURL(blobUrl);
+    blobUrl = null;
+  }
 }
 
 function closePlayer() {
@@ -530,7 +550,7 @@ let setupHideTimer;
 
 function renderSetup() {
   const box = $('#setup');
-  const items = ['yt-dlp', 'ffmpeg', 'mpv'].map((k) => setup.get(k)).filter(Boolean);
+  const items = ['yt-dlp', 'ffmpeg'].map((k) => setup.get(k)).filter(Boolean);
   if (!items.length) return;
   const rows = [
     ...items.map((ev) => {
@@ -538,11 +558,10 @@ function renderSetup() {
       const bar = h('i');
       const prog = h('div', { class: 'prog' + (ev.percent == null && busy ? ' busy' : '') }, bar);
       if (ev.percent != null) bar.style.width = ev.percent + '%';
-      const cls = ev.state === 'ok' ? 'good' : ev.state === 'error' || ev.state === 'manual' ? 'bad' : '';
+      const cls = ev.state === 'ok' ? 'good' : ev.state === 'error' ? 'bad' : '';
       let text = t('setup.' + ev.state);
       if (ev.state === 'downloading' && ev.percent != null) text += ' ' + Math.round(ev.percent) + '%';
-      if (ev.state === 'manual') text = ev.message;
-      else if (ev.message && ev.state !== 'checking' && ev.state !== 'extracting') text += ' — ' + ev.message;
+      if (ev.message && ev.state !== 'checking' && ev.state !== 'extracting') text += ' — ' + ev.message;
       return h('div', { class: 'row' }, h('span', { class: 'name' }, ev.tool), h('span', { class: 'state ' + cls }, text), busy ? prog : null);
     }),
     items.some((x) => x.state === 'error')
@@ -551,7 +570,7 @@ function renderSetup() {
   ];
   box.replaceChildren(...rows.filter(Boolean));
 
-  const allOk = items.length === 3 && items.every((x) => x.state === 'ok');
+  const allOk = items.length === 2 && items.every((x) => x.state === 'ok');
   const working = items.some((x) => ['checking', 'downloading', 'extracting'].includes(x.state));
   const firstRun = items.some((x) => x.state === 'downloading' || x.state === 'extracting');
   clearTimeout(setupHideTimer);

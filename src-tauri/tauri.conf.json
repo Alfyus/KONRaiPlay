@@ -41,8 +41,9 @@
       "minimumSystemVersion": "10.15"
     },
     "linux": {
-      "deb": { "depends": ["mpv"] },
-      "rpm": { "depends": ["mpv"] }
+      "deb": { "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-libav"] },
+      "rpm": { "depends": ["gstreamer1-plugins-good", "gstreamer1-plugins-bad-free", "gstreamer1-plugin-libav"] },
+      "appimage": { "bundleMediaFramework": true }
     }
   }
 }

@@ -38,7 +38,7 @@ Se non ti trovi in Italia puoi usare una VPN con un server italiano. Per rapport
 
 - Dirette di tutti i canali Rai, con cosa va in onda in quel momento
 - Ricerca nel catalogo (programmi, serie, film) con stagioni ed episodi
-- Podcast di RaiPlay Sound nella stessa ricerca: si ascoltano con mpv e si scaricano in MP3
+- Podcast di RaiPlay Sound nella stessa ricerca: si ascoltano nell'app e si scaricano in MP3
 - Download con scelta della qualità e dei sottotitoli
 - Download di un intervallo preciso (es. dal minuto 12:30 al 25:00) invece del video intero
 - Coda di download con avanzamento, velocità e possibilità di annullare
@@ -61,11 +61,11 @@ Funziona solo con quello che Rai rende già visibile gratis e senza cifratura, c
 - anche le miniature passano dal backend, non dalla WebView
 - la **ricerca è locale**: l'app scarica una volta l'elenco dei programmi (e quello dei podcast) e filtra sul tuo PC, quindi Rai non sa cosa stai cercando. Per i podcast l'elenco contiene solo gli identificativi, quindi titolo e copertina dei risultati vengono chiesti a Rai dopo: Rai vede quali podcast ti sono comparsi, non cosa hai scritto
 - nessuna telemetria
-- gli unici server che l'app contatta oltre a Rai sono le release di GitHub, e solo per scaricare o aggiornare yt-dlp, ffmpeg e mpv (vedi sotto)
+- gli unici server che l'app contatta oltre a Rai sono le release di GitHub, e solo per scaricare o aggiornare yt-dlp e ffmpeg (vedi sotto)
 
 Quello che **non** si può evitare: per ricevere un video devi collegarti ai server Rai, quindi Rai vede il tuo IP e cosa guardi. Se ti dà fastidio puoi impostare un proxy/VPN nelle impostazioni (deve uscire in Italia, altrimenti molti contenuti sono bloccati).
 
-Nota: mpv non supporta i proxy SOCKS. Se ne imposti uno, i download passano dal proxy ma la riproduzione viene bloccata invece di partire senza proxy alle tue spalle.
+La riproduzione avviene dentro l'app e passa dal proxy, anche SOCKS.
 
 ## Scaricare
 
@@ -87,7 +87,7 @@ Le release vengono compilate da GitHub Actions (`.github/workflows/release.yml`)
 
 ## Android
 
-Su Android yt-dlp, ffmpeg e mpv non ci sono, quindi l'app fa da sé:
+Su Android yt-dlp e ffmpeg non ci sono, quindi l'app fa da sé:
 
 - i video e le dirette si guardano dentro l'app, con [hls.js](https://github.com/video-dev/hls.js) (lo stream passa dal backend, quindi stesso User-Agent e stesso proxy)
 - i download li fa un downloader HLS interno (`hls.rs`, `native.rs`), con supporto alla cifratura AES-128 che Rai usa su parte del catalogo
@@ -97,7 +97,7 @@ Su Android yt-dlp, ffmpeg e mpv non ci sono, quindi l'app fa da sé:
 
 ## Requisiti
 
-Il lavoro pesante lo fanno tre programmi esterni: [yt-dlp](https://github.com/yt-dlp/yt-dlp) per i download, [ffmpeg](https://ffmpeg.org/) per unire audio e video e per il taglio preciso, [mpv](https://mpv.io/) per guardare.
+Per i download lavorano due programmi esterni: [yt-dlp](https://github.com/yt-dlp/yt-dlp) per scaricare e [ffmpeg](https://ffmpeg.org/) per unire audio e video e per il taglio preciso. Si scaricano al primo avvio e restano salvati sul computer. La riproduzione usa il player dell'app ([hls.js](https://github.com/video-dev/hls.js)).
 
 **Non devi installarli tu.** Al primo avvio l'app controlla se ci sono e scarica quelli che mancano nella sua cartella dati, dalle release ufficiali:
 
@@ -105,11 +105,10 @@ Il lavoro pesante lo fanno tre programmi esterni: [yt-dlp](https://github.com/yt
 |---|---|---|---|
 | yt-dlp | [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) | idem | idem |
 | ffmpeg | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) | [eugeneware/ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) | BtbN/FFmpeg-Builds |
-| mpv | [mpv-player/mpv](https://github.com/mpv-player/mpv/releases) | mpv-player/mpv | gestore pacchetti |
 
-Dove la fonte pubblica i checksum (yt-dlp, ffmpeg di BtbN, mpv) il file viene verificato con SHA-256 prima di usarlo, altrimenti viene scartato. Il download passa dal proxy, se ne hai impostato uno.
+Dove la fonte pubblica i checksum (yt-dlp, ffmpeg di BtbN) il file viene verificato con SHA-256 prima di usarlo, altrimenti viene scartato. Il download passa dal proxy, se ne hai impostato uno.
 
-Su Linux mpv non ha una build portabile ufficiale, quindi va installato dalla distro (`sudo apt install mpv`, `sudo dnf install mpv`, ecc.). Il pacchetto `.deb`/`.rpm` lo tira giù da solo come dipendenza, l'AppImage no.
+Su Linux la riproduzione usa GStreamer: il `.deb`/`.rpm` richiede i plugin necessari come dipendenze.
 
 Se preferisci usare versioni tue (es. installate con Scoop o Homebrew) basta che siano nel PATH, oppure indichi il percorso nelle impostazioni: in quel caso l'app non scarica niente.
 
@@ -141,12 +140,11 @@ src-tauri/src/
   sound.rs        podcast di RaiPlay Sound
   relinker.rs     risoluzione degli stream, rilevamento DRM e blocco geografico
   download.rs     coda di download e gestione di yt-dlp
-  tools.rs        installazione automatica di yt-dlp, ffmpeg e mpv
+  tools.rs        installazione automatica di yt-dlp e ffmpeg
   hls.rs          lettura delle playlist HLS e decifratura (Android)
   native.rs       download senza yt-dlp/ffmpeg (Android)
   proxy.rs        proxy HLS per il player interno (Android)
   android_fs.rs   permesso file e scelta cartella (Android)
-  player.rs       avvio di mpv
   net.rs          client HTTP (niente cookie, UA fisso, proxy)
   settings.rs     impostazioni salvate in locale
 src-tauri/android/  MainActivity (barre di sistema) e KonFsPlugin (file manager), copiati nel progetto Android dalla build
@@ -161,7 +159,6 @@ Le segnalazioni sono benvenute, meglio ancora se con il link della pagina RaiPla
 
 ## Da fare
 
-- mpv dentro la finestra dell'app invece che in una finestra separata
 - radio in diretta (Radio 1, 2, 3...)
 - guida TV dei canali
 

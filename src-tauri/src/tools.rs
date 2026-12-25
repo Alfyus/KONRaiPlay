@@ -5,14 +5,13 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
 use serde::Serialize;
-use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
 use crate::net::Net;
 use crate::settings::Settings;
 use crate::settings::t;
 
-pub const TOOLS: [&str; 3] = ["yt-dlp", "ffmpeg", "mpv"];
+pub const TOOLS: [&str; 2] = ["yt-dlp", "ffmpeg"];
 
 #[derive(Serialize, Clone, Debug)]
 pub struct SetupEvent {
@@ -31,11 +30,7 @@ fn exe(name: &str) -> String {
 }
 
 pub fn local_path(dir: &Path, tool: &str) -> PathBuf {
-    match tool {
-        "mpv" if cfg!(target_os = "macos") => dir.join("mpv.app/Contents/MacOS/mpv"),
-        "mpv" if cfg!(windows) => dir.join("mpv").join("mpv.exe"),
-        t => dir.join(exe(t)),
-    }
+    dir.join(exe(tool))
 }
 
 pub fn resolve(user: &str, dir: &Path, tool: &str) -> String {
@@ -57,7 +52,6 @@ pub fn resolve(user: &str, dir: &Path, tool: &str) -> String {
 pub fn effective(cfg: &Settings, dir: &Path) -> Settings {
     let mut c = cfg.clone();
     c.ytdlp_path = resolve(&cfg.ytdlp_path, dir, "yt-dlp");
-    c.mpv_path = resolve(&cfg.mpv_path, dir, "mpv");
     let ff = resolve(&cfg.ffmpeg_path, dir, "ffmpeg");
     c.ffmpeg_path = if ff == "ffmpeg" {
         String::new()
@@ -66,6 +60,10 @@ pub fn effective(cfg: &Settings, dir: &Path) -> Settings {
         p.parent().filter(|_| p.is_file()).map(|d| d.to_string_lossy().into_owned()).unwrap_or(ff)
     };
     c
+}
+
+pub fn is_installed(dir: &Path, tool: &str) -> bool {
+    fs::metadata(local_path(dir, tool)).map(|m| m.is_file() && m.len() > 0).unwrap_or(false)
 }
 
 pub async fn version(bin: &str, tool: &str) -> Option<String> {
@@ -273,87 +271,11 @@ async fn install_ffmpeg(c: &Ctx<'_>) -> Result<(), String> {
     Ok(())
 }
 
-async fn mpv_asset(net: &Net) -> Result<(String, Option<String>), String> {
-    let want = |name: &str| -> bool {
-        let n = name.to_lowercase();
-        if !n.ends_with(".zip") || n.starts_with("libmpv") || n.contains("pdb") {
-            return false;
-        }
-        match os() {
-            Os::Windows => n.contains("x86_64") && (n.contains("mingw32-full") || n.contains("windows-msvc")),
-            Os::Mac => n.contains("macos-") && if arm() { n.contains("-arm") } else { n.contains("-intel") },
-            Os::Linux => false,
-        }
-    };
-    let rank = |name: &str| -> u32 {
-        let n = name.to_lowercase();
-        if n.contains("mingw32-full") {
-            return 0;
-        }
-        regex::Regex::new(r"macos-(\d+)")
-            .ok()
-            .and_then(|r| r.captures(&n).and_then(|c| c[1].parse().ok()))
-            .unwrap_or(50)
-    };
-
-    for rel in ["latest", "tags/git-release"] {
-        let url = format!("https://api.github.com/repos/mpv-player/mpv/releases/{rel}");
-        let Ok(data) = net.get_json(&url).await else { continue };
-        let mut assets: Vec<&Value> = data
-            .get("assets")
-            .and_then(|a| a.as_array())
-            .map(|a| a.iter().filter(|x| x["name"].as_str().map(want).unwrap_or(false)).collect())
-            .unwrap_or_default();
-        assets.sort_by_key(|a| rank(a["name"].as_str().unwrap_or("")));
-        if let Some(a) = assets.first() {
-            let dl = a["browser_download_url"].as_str().unwrap_or("").to_string();
-            let sha = a["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).map(str::to_string);
-            if !dl.is_empty() {
-                return Ok((dl, sha));
-            }
-        }
-    }
-    Err(t("nessuna build di mpv trovata per questo sistema", "no mpv build found for this system"))
-}
-
-async fn install_mpv(c: &Ctx<'_>) -> Result<(), String> {
-    if os() == Os::Linux {
-        return Err("manual".into());
-    }
-    let (url, sha) = mpv_asset(c.net).await?;
-    let tmp = c.fetch("mpv", &url, sha.as_deref()).await?;
-    c.emit("mpv", "extracting", None, "");
-    let dir = c.dir.to_path_buf();
-    tokio::task::spawn_blocking(move || -> Result<(), String> {
-        let data = fs::read(&tmp).map_err(|e| e.to_string())?;
-        let _ = fs::remove_file(&tmp);
-        if os() == Os::Windows {
-            let dest = dir.join("mpv");
-            fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
-            if unzip_flat(&data, None, &dest)? == 0 {
-                return Err(t("archivio di mpv vuoto", "mpv archive is empty"));
-            }
-        } else {
-            let mut z = zip::ZipArchive::new(Cursor::new(data)).map_err(|e| e.to_string())?;
-            let mut inner = Vec::new();
-            z.by_name("mpv.tar.gz").map_err(|_| t("mpv.tar.gz non trovato", "mpv.tar.gz not found"))?
-                .read_to_end(&mut inner).map_err(|e| e.to_string())?;
-            let _ = fs::remove_dir_all(dir.join("mpv.app"));
-            tar::Archive::new(flate2::read::GzDecoder::new(Cursor::new(inner)))
-                .unpack(&dir)
-                .map_err(|e| e.to_string())?;
-        }
-        Ok(())
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
 pub async fn ensure(app: AppHandle, net: Net, cfg: Settings, dir: PathBuf, force: bool) {
     let _ = fs::create_dir_all(&dir);
     let c = Ctx { app: &app, net: &net, dir: &dir };
     let user_paths: BTreeMap<&str, &str> =
-        [("yt-dlp", cfg.ytdlp_path.as_str()), ("ffmpeg", cfg.ffmpeg_path.as_str()), ("mpv", cfg.mpv_path.as_str())].into();
+        [("yt-dlp", cfg.ytdlp_path.as_str()), ("ffmpeg", cfg.ffmpeg_path.as_str())].into();
 
     for tool in TOOLS {
         c.emit(tool, "checking", None, "");
@@ -371,26 +293,22 @@ pub async fn ensure(app: AppHandle, net: Net, cfg: Settings, dir: PathBuf, force
             c.emit(tool, "error", None, &t("non funziona il percorso indicato nelle impostazioni", "the path set in Settings doesn't work"));
             continue;
         }
+        // già salvato nella cartella dell'app: non si riscarica da solo,
+        // nemmeno se il controllo fallisce o va in timeout
+        if !force && is_installed(&dir, tool) {
+            c.emit(tool, "error", None, &t("è già scaricato ma non parte: usa \"Riscarica / aggiorna\"", "already downloaded but won't start: use \"Re-download / update\""));
+            continue;
+        }
 
         let res = match tool {
             "yt-dlp" => install_ytdlp(&c).await,
-            "ffmpeg" => install_ffmpeg(&c).await,
-            _ => install_mpv(&c).await,
+            _ => install_ffmpeg(&c).await,
         };
         match res {
             Ok(()) => match version(&local_path(&dir, tool).to_string_lossy(), tool).await {
                 Some(v) => c.emit(tool, "ok", None, &v),
                 None => c.emit(tool, "error", None, &t("scaricato ma non parte", "downloaded but won't start")),
             },
-            Err(e) if e == "manual" => c.emit(
-                tool,
-                "manual",
-                None,
-                &t(
-                    "Impossibile installare mpv, installalo manualmente e linkalo nelle impostazioni",
-                    "Can't install mpv automatically: install it yourself and set its path in Settings",
-                ),
-            ),
             Err(e) => c.emit(tool, "error", None, &e),
         }
     }
@@ -437,10 +355,12 @@ mod tests {
     fn resolve_order() {
         let dir = std::env::temp_dir().join("krp-test-tools");
         let _ = fs::create_dir_all(&dir);
-        assert_eq!(resolve("", &dir, "mpv"), "mpv");
-        assert_eq!(resolve("mpv", &dir, "mpv"), "mpv");
-        assert_eq!(resolve("/opt/mpv", &dir, "mpv"), "/opt/mpv");
+        assert_eq!(resolve("", &dir, "ffmpeg-x"), "ffmpeg-x");
+        assert_eq!(resolve("nope", &dir, "nope"), "nope");
+        assert_eq!(resolve("/opt/yt-dlp", &dir, "yt-dlp"), "/opt/yt-dlp");
+        assert!(!is_installed(&dir, "nope"));
         fs::write(local_path(&dir, "yt-dlp"), b"x").unwrap();
         assert_eq!(resolve("", &dir, "yt-dlp"), local_path(&dir, "yt-dlp").to_string_lossy());
+        assert!(is_installed(&dir, "yt-dlp"));
     }
 }
